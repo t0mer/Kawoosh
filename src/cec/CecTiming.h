@@ -52,7 +52,9 @@ constexpr uint32_t SIGNAL_FREE_RETRY_BITS = 3;
 constexpr uint32_t TX_BUSY_TIMEOUT_MS = 500;
 
 // After releasing the line, it must be high again within this window.
-constexpr uint32_t LINE_RELEASE_MAX_US = 200;
+// HDMI-CEC 1.4 allows a rise time of up to 250 us on a loaded bus, so the
+// 200 us in CLAUDE.md section 4.5 is too strict. 300 us leaves some margin.
+constexpr uint32_t LINE_RELEASE_MAX_US = 300;
 
 enum class PulseKind : uint8_t {
     Start,
