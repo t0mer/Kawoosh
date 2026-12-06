@@ -16,10 +16,13 @@ fi
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
-# Every pure module. CecBus.cpp needs ESP-IDF and is built only by Arduino.
+# Every pure module. CecBus.cpp and SerialCli.cpp need the ESP32 / Arduino
+# core and are built only by Arduino IDE.
 LIB=()
-for f in "$ROOT"/src/cec/*.cpp; do
-    [ "$(basename "$f")" = "CecBus.cpp" ] && continue
+for f in "$ROOT"/src/*/*.cpp; do
+    case "$(basename "$f")" in
+        CecBus.cpp | SerialCli.cpp) continue ;;
+    esac
     LIB+=("$f")
 done
 
@@ -29,7 +32,7 @@ status=0
 for dir in "$ROOT"/test/test_*/; do
     name="$(basename "$dir")"
     "$CXX" -std=c++17 -Wall -Wextra -Werror \
-        -I "$ROOT/src/cec" -I "$UNITY_DIR/src" \
+        -I "$ROOT/src/cec" -I "$ROOT/src/app" -I "$ROOT/src/cli" -I "$UNITY_DIR/src" \
         "$dir"*.cpp "${LIB[@]}" "$OUT/unity.o" -o "$OUT/$name"
     echo "== $name"
     "$OUT/$name" || status=1
