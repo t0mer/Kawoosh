@@ -77,8 +77,7 @@ docs/*
 *.design.md
 *.implementation.md
 
-# ---- PlatformIO / ESP32 ----
-.pio/
+# ---- Editors / ESP32 ----
 .vscode/
 .idea/
 secrets.h
