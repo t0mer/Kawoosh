@@ -15,6 +15,22 @@ void test_commands_are_recognized_case_insensitively() {
     TEST_ASSERT_EQUAL(CliCommand::Scan, cliParseCommand("scan", &args));
     TEST_ASSERT_EQUAL(CliCommand::Log, cliParseCommand("log", &args));
     TEST_ASSERT_EQUAL(CliCommand::Reboot, cliParseCommand("reboot", &args));
+    TEST_ASSERT_EQUAL(CliCommand::Line, cliParseCommand("LINE", &args));
+}
+
+void test_line_verdict_thresholds() {
+    TEST_ASSERT_EQUAL(LineVerdict::PulledUp, cliLineVerdict(1000, 1000));
+    TEST_ASSERT_EQUAL(LineVerdict::PulledUp, cliLineVerdict(900, 1000));   // 90%: busy bus
+    TEST_ASSERT_EQUAL(LineVerdict::Floating, cliLineVerdict(899, 1000));
+    TEST_ASSERT_EQUAL(LineVerdict::Floating, cliLineVerdict(500, 1000));
+    TEST_ASSERT_EQUAL(LineVerdict::Floating, cliLineVerdict(100, 1000));   // 10%
+    TEST_ASSERT_EQUAL(LineVerdict::StuckLow, cliLineVerdict(99, 1000));
+    TEST_ASSERT_EQUAL(LineVerdict::StuckLow, cliLineVerdict(0, 1000));
+}
+
+void test_line_verdict_bad_input() {
+    TEST_ASSERT_EQUAL(LineVerdict::StuckLow, cliLineVerdict(0, 0));
+    TEST_ASSERT_EQUAL(LineVerdict::StuckLow, cliLineVerdict(5, 4));
 }
 
 void test_args_point_past_the_command() {
@@ -107,5 +123,7 @@ int main(int, char**) {
     RUN_TEST(test_send_args_without_bytes_is_a_poll);
     RUN_TEST(test_send_args_rejects_bad_input);
     RUN_TEST(test_on_off_args);
+    RUN_TEST(test_line_verdict_thresholds);
+    RUN_TEST(test_line_verdict_bad_input);
     return UNITY_END();
 }

@@ -46,7 +46,7 @@ constexpr CommandName kCommands[] = {
     {"help", CliCommand::Help},     {"status", CliCommand::Status}, {"on", CliCommand::On},
     {"off", CliCommand::Off},       {"toggle", CliCommand::Toggle}, {"send", CliCommand::Send},
     {"scan", CliCommand::Scan},     {"mon", CliCommand::Monitor},   {"log", CliCommand::Log},
-    {"reboot", CliCommand::Reboot},
+    {"reboot", CliCommand::Reboot}, {"line", CliCommand::Line},
 };
 
 }  // namespace
@@ -145,6 +145,22 @@ bool cliParseSendArgs(const char* args, uint8_t* dest, uint8_t* bytes, size_t ca
     *dest = static_cast<uint8_t>(value);
     *len = count;
     return true;
+}
+
+LineVerdict cliLineVerdict(uint32_t high, uint32_t total) {
+    if (total == 0 || high > total) {
+        return LineVerdict::StuckLow;
+    }
+    // Normal traffic keeps the line high well over 90% of the time: a frame
+    // is about 40 ms, and its bits are low for at most 1.5 ms of each 2.4 ms.
+    const uint64_t pct = static_cast<uint64_t>(high) * 100 / total;
+    if (pct >= 90) {
+        return LineVerdict::PulledUp;
+    }
+    if (pct < 10) {
+        return LineVerdict::StuckLow;
+    }
+    return LineVerdict::Floating;
 }
 
 bool cliParseOnOff(const char* args, bool* on) {
