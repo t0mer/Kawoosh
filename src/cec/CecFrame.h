@@ -58,7 +58,7 @@ bool cecDecodeBits(const uint8_t* bits, size_t nbits, CecFrame* out);
 // Interpret the ACK bit for a block. Directed frames are ACKed by pulling
 // the line low (bit 0). Broadcast frames are rejected by pulling it low, so
 // a high line (bit 1) means accepted. Returns true if the block was ACKed.
-CEC_IRAM bool cecIsAcked(uint8_t destination, uint8_t ackBit);
+bool cecIsAcked(uint8_t destination, uint8_t ackBit);  // IRAM on the ESP32
 
 // Name of an opcode, or "UNKNOWN" for opcodes not in the table.
 const char* cecOpcodeName(uint8_t opcode);

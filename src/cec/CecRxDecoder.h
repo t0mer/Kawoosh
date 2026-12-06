@@ -14,28 +14,30 @@
 
 namespace cec {
 
+// All methods are placed in IRAM on the ESP32 (CEC_IRAM on the definitions),
+// because the GPIO ISR calls them.
 class CecRxDecoder {
 public:
     // Drop any partial frame and return to idle.
-    CEC_IRAM void reset();
+    void reset();
 
     // Falling edge at nowUs. Returns true if the caller must pull the line
     // low now to ACK a frame addressed to ourLa. The caller releases it
     // ACK_LOW_HOLD_US later. Returns false while txActive is set, because
     // we do not ACK our own transmissions.
-    CEC_IRAM bool onFall(uint32_t nowUs, uint8_t ourLa, bool txActive);
+    bool onFall(uint32_t nowUs, uint8_t ourLa, bool txActive);
 
     // Rising edge at nowUs. Returns true when a complete frame is ready in
     // frame(). The frame's ack flag is set from the ACK bit of its last block.
-    CEC_IRAM bool onRise(uint32_t nowUs, bool txActive);
+    bool onRise(uint32_t nowUs, bool txActive);
 
     // Last completed frame. Valid only right after onRise() returned true.
-    const CecFrame& frame() const { return frame_; }
+    CEC_IRAM const CecFrame& frame() const { return frame_; }
 
 private:
     enum class State : uint8_t { Idle, InFrame };
 
-    CEC_IRAM bool storeByte(uint8_t block, uint8_t byte);
+    bool storeByte(uint8_t block, uint8_t byte);
 
     State state_ = State::Idle;
     uint32_t fallUs_ = 0;

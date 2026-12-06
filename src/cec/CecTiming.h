@@ -58,9 +58,9 @@ enum class PulseKind : uint8_t {
 
 // Classify a low pulse duration (falling edge to rising edge) in microseconds.
 // Boundaries are inclusive. Gaps between the accepted ranges are Invalid.
-CEC_IRAM PulseKind classifyLow(uint32_t lowUs);
+PulseKind classifyLow(uint32_t lowUs);  // IRAM on the ESP32
 
 // True if `sampleUs` (time since the falling edge) falls in the sample window.
-CEC_IRAM bool inSampleWindow(uint32_t sampleUs);
+bool inSampleWindow(uint32_t sampleUs);  // IRAM on the ESP32
 
 }  // namespace cec
