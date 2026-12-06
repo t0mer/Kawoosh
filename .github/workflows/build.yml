@@ -1,0 +1,121 @@
+name: Build
+
+# Push / PR: host tests + firmware build.
+# Release: run this workflow manually (Actions -> Build -> Run workflow), or
+# push a YYYY.M.PATCH tag. It builds, tags (manual runs only) and attaches
+# kawoosh-<version>.bin and kawoosh-<version>-factory.bin to a GitHub Release.
+
+on:
+  push:
+    branches: [main]
+    tags: ["20*.*.*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (YYYY.M.PATCH). Blank = auto-compute."
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  ESP32_CORE: esp32:esp32@4.0.0
+  ESP32_INDEX: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+  LIBRARIES: PubSubClient@2.8 ArduinoJson@7.4.3
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host tests
+        run: bash test/run_tests.sh
+
+  firmware:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            VERSION="${INPUT_VERSION:-$(bash scripts/next-version.sh)}"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="dev-${GITHUB_SHA::7}"
+          fi
+          if ! [[ "$VERSION" =~ ^[A-Za-z0-9._+-]+$ ]]; then
+            echo "::error::invalid version '$VERSION'"
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Cache Arduino data
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-${{ env.ESP32_CORE }}-${{ env.LIBRARIES }}
+
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli core update-index --additional-urls "$ESP32_INDEX"
+          arduino-cli core install "$ESP32_CORE" --additional-urls "$ESP32_INDEX"
+          arduino-cli lib install $LIBRARIES
+
+      - name: Build firmware
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kawoosh-${{ steps.version.outputs.version }}
+          path: dist/*.bin
+
+  release:
+    needs: firmware
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.firmware.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: kawoosh-${{ needs.firmware.outputs.version }}
+          path: dist
+
+      - name: Create and push tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "$VERSION"
+          git push origin "$VERSION"
+
+      - name: Create GitHub Release
+        # Pin to a commit SHA for release-critical use.
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.firmware.outputs.version }}
+          files: dist/*.bin
+          generate_release_notes: true
