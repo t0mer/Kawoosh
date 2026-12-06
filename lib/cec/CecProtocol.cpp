@@ -8,6 +8,21 @@ namespace cec {
 
 namespace {
 
+// Report and set opcodes are state, not requests. Aborting them is noise.
+bool isReportOpcode(uint8_t op) {
+    switch (op) {
+        case OP_SET_OSD_NAME:
+        case OP_ACTIVE_SOURCE:
+        case OP_REPORT_PHYSICAL_ADDRESS:
+        case OP_DEVICE_VENDOR_ID:
+        case OP_REPORT_POWER_STATUS:
+        case OP_CEC_VERSION:
+            return true;
+        default:
+            return false;
+    }
+}
+
 bool buildReply(const CecIdentity& id, uint8_t destination, const uint8_t* payload,
                 size_t len, CecFrame* reply) {
     return cecBuildFrame(reply, id.logicalAddress, destination, payload, len);
@@ -104,7 +119,7 @@ bool cecAutoResponse(const CecIdentity& id, const CecFrame& in, CecFrame* reply)
             return featureAbort(id, in, OP_ABORT, ABORT_REFUSED, reply);
 
         default:
-            if (broadcast) {
+            if (broadcast || isReportOpcode(op)) {
                 return false;
             }
             return featureAbort(id, in, op, ABORT_UNRECOGNIZED, reply);

@@ -154,6 +154,13 @@ void test_polls_are_never_answered() {
     TEST_ASSERT_FALSE(cecAutoResponse(kId, in, &out));
 }
 
+void test_directed_report_is_not_aborted() {
+    const uint8_t p[] = {OP_REPORT_POWER_STATUS, POWER_ON};
+    CecFrame in = frameFrom(LA_TV, LA_PLAYBACK_1, p, 2);
+    CecFrame out;
+    TEST_ASSERT_FALSE(cecAutoResponse(kId, in, &out));
+}
+
 void test_frames_for_other_devices_are_ignored() {
     const uint8_t p[] = {OP_GET_CEC_VERSION};
     CecFrame in = frameFrom(LA_TV, LA_PLAYBACK_2, p, 1);
@@ -191,6 +198,7 @@ int main(int, char**) {
     RUN_TEST(test_unknown_broadcast_opcode_is_not_aborted);
     RUN_TEST(test_feature_abort_is_never_answered);
     RUN_TEST(test_polls_are_never_answered);
+    RUN_TEST(test_directed_report_is_not_aborted);
     RUN_TEST(test_frames_for_other_devices_are_ignored);
     RUN_TEST(test_own_frames_are_ignored);
     RUN_TEST(test_frames_from_unregistered_are_ignored);
