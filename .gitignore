@@ -66,3 +66,23 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# ---- Kawoosh: AI/assistant context and design docs (local only) ----
+CLAUDE.md
+.claude/
+.cursor/
+.aider*
+/docs/
+docs/*
+*.design.md
+*.implementation.md
+
+# ---- PlatformIO / ESP32 ----
+.pio/
+.vscode/
+.idea/
+secrets.h
+*.bin
+*.elf
+*.map
+compile_commands.json
