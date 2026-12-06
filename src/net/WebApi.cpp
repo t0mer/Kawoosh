@@ -11,15 +11,15 @@ const char kPage[] PROGMEM = R"HTML(<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kawoosh</title>
 <style>
-:root { color-scheme: light dark; --bg:#f6f7f9; --fg:#1d2330; --card:#fff; --muted:#6b7280; --accent:#2563eb; }
-@media (prefers-color-scheme: dark) { :root { --bg:#111418; --fg:#e5e7eb; --card:#1b2027; --muted:#9ca3af; --accent:#60a5fa; } }
+:root { color-scheme: light dark; --bg:#f6f7f9; --fg:#1d2330; --card:#fff; --muted:#6b7280; --accent:#2563eb; --on-accent:#fff; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111418; --fg:#e5e7eb; --card:#1b2027; --muted:#9ca3af; --accent:#60a5fa; --on-accent:#0b1220; } }
 body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); }
 main { max-width:900px; margin:0 auto; padding:16px; }
 .card { background:var(--card); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
 h1 { font-size:1.4rem; margin:0 0 12px; }
 .state { font-size:1.6rem; font-weight:600; }
 .muted { color:var(--muted); font-size:.9rem; }
-button { font-size:1rem; padding:10px 22px; margin:8px 8px 0 0; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+button { font-size:1rem; padding:10px 22px; margin:8px 8px 0 0; border:0; border-radius:8px; background:var(--accent); color:var(--on-accent); cursor:pointer; }
 button:disabled { opacity:.5; }
 pre { margin:0; font-size:.8rem; overflow-x:auto; white-space:pre; }
 </style>
