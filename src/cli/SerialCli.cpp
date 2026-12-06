@@ -84,6 +84,9 @@ void SerialCli::run(const char* line) {
         case CliCommand::Log:
             cmdLog();
             return;
+        case CliCommand::Line:
+            cmdLine();
+            return;
         case CliCommand::Reboot:
             io_.println("rebooting");
             io_.flush();
@@ -105,6 +108,7 @@ void SerialCli::cmdHelp() {
     io_.println("  scan                  poll addresses 0-14, list devices that answer");
     io_.println("  mon on|off            live decoded bus traffic");
     io_.println("  log                   last frames from the log buffer");
+    io_.println("  line                  check the CEC wiring (samples the pin for 1 s)");
     io_.println("  reboot                restart the ESP32");
 }
 
@@ -186,6 +190,39 @@ void SerialCli::cmdLog() {
     for (size_t i = 0; i < n; ++i) {
         cec::cecFormatLogEntry(logCopy[i], line, sizeof(line));
         io_.println(line);
+    }
+}
+
+void SerialCli::cmdLine() {
+    // Blocks the loop task for about 1 s. Fine for a manual diagnostic; the
+    // CEC task keeps running on its own.
+    constexpr uint32_t kSamples = 1000;
+    const cec::CecBus& bus = cec_.bus();
+    const uint32_t edgesBefore = bus.edgeCount();
+    uint32_t high = 0;
+    for (uint32_t i = 0; i < kSamples; ++i) {
+        if (bus.lineHigh()) {
+            ++high;
+        }
+        delay(1);
+    }
+    const uint32_t edges = bus.edgeCount() - edgesBefore;
+    io_.printf("GPIO%u: high in %lu of %lu samples, %lu edges in about 1 s\n", bus.gpio(),
+               static_cast<unsigned long>(high), static_cast<unsigned long>(kSamples),
+               static_cast<unsigned long>(edges));
+    switch (cliLineVerdict(high, kSamples)) {
+        case LineVerdict::PulledUp:
+            io_.println(edges > 0 ? "OK: pulled up, with bus traffic."
+                                  : "OK: pulled up and idle. The wiring looks right.");
+            return;
+        case LineVerdict::StuckLow:
+            io_.println("STUCK LOW: no pull-up on this pin. Check that it goes to HDMI pin 13");
+            io_.println("(not a ground or shield pin), that SimpLink is on, and that the TV is on.");
+            return;
+        case LineVerdict::Floating:
+            io_.println("FLOATING: the level keeps changing with no real pull-up. Check that");
+            io_.println("ground goes to HDMI pin 17 and the CEC wire to pin 13.");
+            return;
     }
 }
 

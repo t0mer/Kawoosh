@@ -1,6 +1,6 @@
 // Serial command line (CLAUDE.md section 6.3), 115200 baud.
 // Commands: help, status, on, off, toggle, send <dest> <hexbytes>, scan,
-// mon on|off, log, reboot.
+// mon on|off, log, line, reboot.
 #pragma once
 
 #include <Arduino.h>
@@ -26,6 +26,7 @@ private:
     void cmdScan();
     void cmdMonitor(const char* args);
     void cmdLog();
+    void cmdLine();
     void printResult(const char* action, cec::TxResult result);
 
     Stream& io_;
