@@ -95,7 +95,7 @@ CEC_IRAM bool CecRxDecoder::onRise(uint32_t nowUs, bool txActive) {
     const bool acked = cecIsAcked(frame_.destination, ackBit);
 
     if (!eom_) {
-        if (block + 1 >= CEC_MAX_BLOCKS) {
+        if (static_cast<size_t>(block) + 1 >= CEC_MAX_BLOCKS) {
             reset();
             return false;
         }
@@ -116,7 +116,7 @@ CEC_IRAM bool CecRxDecoder::storeByte(uint8_t block, uint8_t byte) {
         frame_.destination = static_cast<uint8_t>(byte & 0x0F);
         return true;
     }
-    if (block - 1 >= CEC_MAX_PAYLOAD) {
+    if (static_cast<size_t>(block) - 1 >= CEC_MAX_PAYLOAD) {  // block >= 1 here
         return false;
     }
     frame_.payload[block - 1] = byte;
