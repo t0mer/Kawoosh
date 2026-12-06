@@ -285,6 +285,7 @@ With the MQTT integration set up, the device appears by itself as
 | `scan` | Poll addresses 0–14 and list the devices that answer |
 | `mon on` / `mon off` | Live decoded bus traffic |
 | `log` | Print the frame log |
+| `line` | Check the CEC wiring: samples the pin for 1 s and says whether it's pulled up, stuck low or floating |
 | `reboot` | Restart the ESP32 |
 
 Frames are printed like this:
@@ -305,7 +306,8 @@ ACK/TX result.
 | Symptom | Likely cause |
 |---|---|
 | `scan` shows nothing at address 0, or every command returns `NACK` | SimpLink/CEC is off on the TV, the TV has no CEC, or pin 13/17 isn't connected. Check the wiring and the [TV setup](#tv-setup). |
-| `LINE_ERROR` | The CEC line is stuck low: bad wiring, a short, or an **unpowered device** on the bus (including an unpowered ESP32). |
+| `LINE_ERROR` | The CEC line is stuck low: bad wiring, a short, or an **unpowered device** on the bus (including an unpowered ESP32). Run `line` to check. |
+| Every command fails with `LINE_ERROR` or `BUS_BUSY_TIMEOUT`, and nothing is received | The pin isn't on a live CEC line. Run `line`: it should say `OK: pulled up`. If not, measure about 3.3 V between the breakout's pin 13 and pin 17 with the TV on and SimpLink on. Some breakouts number or mirror their headers differently from the HDMI pins, so check continuity to the plug's contact 13. |
 | `BUS_BUSY_TIMEOUT` | The bus was never idle for long enough. Check for noise or a device that keeps transmitting. |
 | `on` works only from short standby | Turn on *Quick Start* on the TV. |
 | TV state stays `unknown` | Many LG TVs don't answer power queries in standby. After an `off`, Kawoosh assumes standby after two unanswered polls. |
