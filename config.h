@@ -41,3 +41,13 @@
 #ifndef HA_DISCOVERY_PREFIX
 #define HA_DISCOVERY_PREFIX    "homeassistant"
 #endif
+
+// Publish every CEC frame to MQTT .../cec/rx (noisy; for debugging).
+#ifndef CEC_LOG_MQTT
+#define CEC_LOG_MQTT           0
+#endif
+
+// How often MQTT .../diag is published.
+#ifndef MQTT_DIAG_INTERVAL_S
+#define MQTT_DIAG_INTERVAL_S   60
+#endif
