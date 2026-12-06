@@ -90,3 +90,7 @@ compile_commands.json
 # Test dependencies fetched by test/run_tests.sh
 test/.unity/
 test/.arduinojson/
+
+# Build output
+/dist/
+/build/
