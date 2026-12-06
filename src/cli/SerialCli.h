@@ -5,24 +5,18 @@
 
 #include <Arduino.h>
 
-#include "../app/TvController.h"
-#include "../cec/CecDevice.h"
-#include "../cec/CecLog.h"
+#include "../app/CecService.h"
 
 class SerialCli {
 public:
-    SerialCli(Stream& io, cec::CecDevice& device, TvController& tv, const cec::CecLogView& log,
-              const char* version);
+    // Optional extra lines for 'status' (Wi-Fi, MQTT). Called with the output.
+    using StatusExtra = void (*)(Print& out);
+
+    SerialCli(Stream& io, CecService& cec, const char* version, StatusExtra extra = nullptr);
 
     // Read whatever input is available and run each completed line.
     // Non-blocking; call from loop().
     void poll();
-
-    // True while "mon on" is active.
-    bool monitorEnabled() const { return monitor_; }
-
-    // Print one frame in the log format. Used by the live monitor.
-    void printFrame(const cec::CecLogEntry& entry);
 
 private:
     void run(const char* line);
@@ -35,13 +29,11 @@ private:
     void printResult(const char* action, cec::TxResult result);
 
     Stream& io_;
-    cec::CecDevice& device_;
-    TvController& tv_;
-    const cec::CecLogView& log_;
+    CecService& cec_;
     const char* version_;
+    StatusExtra extra_;
 
     char line_[128];
     size_t lineLen_ = 0;
     bool overflow_ = false;
-    bool monitor_ = false;
 };
