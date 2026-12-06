@@ -1,5 +1,5 @@
-// Compile-time defaults for Kawoosh. Override any of these with build_flags
-// (-DNAME=value) in platformio.ini. See CLAUDE.md section 7.
+// Compile-time defaults for Kawoosh. Edit the values here, or define them
+// before this file is included. See CLAUDE.md section 7.
 #pragma once
 
 #ifndef KAWOOSH_VERSION

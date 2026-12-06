@@ -1,5 +1,5 @@
 // HDMI-CEC 1.4 bit timing. PURE: no Arduino / ESP-IDF includes, so this
-// compiles and tests under the `native` environment.
+// compiles and runs in the host unit tests.
 // All values are microseconds, measured from the falling edge.
 #pragma once
 
