@@ -86,3 +86,6 @@ secrets.h
 *.elf
 *.map
 compile_commands.json
+
+# Unity checkout fetched by test/run_tests.sh
+test/.unity/
