@@ -58,11 +58,17 @@ struct CecDeviceCounters {
 class CecDevice {
 public:
     using StateCallback = void (*)(void* ctx, TvState from, TvState to);
+    // Called for every received frame (tx = false, result = Ack) and every
+    // transmitted frame (tx = true, result = the TX outcome).
+    using FrameCallback = void (*)(void* ctx, const CecFrame& frame, bool tx, TxResult result);
 
     CecDevice(CecLink& link, const CecDeviceConfig& cfg);
 
     // Called whenever the TV state changes. Optional.
     void onStateChange(StateCallback cb, void* ctx);
+
+    // Observe all bus traffic (for the monitor and the frame log). Optional.
+    void onFrame(FrameCallback cb, void* ctx);
 
     // Allocate a logical address, broadcast Report Physical Address, and do
     // the first TV power poll. Returns the chosen logical address (15 if
@@ -77,7 +83,13 @@ public:
     // is moved to the expected transition and a re-poll is scheduled.
     TxResult send(uint8_t dest, const uint8_t* payload, size_t len);
 
+    // Send a polling message (header only) to `dest`. ACK means a device is
+    // present at that address.
+    TxResult poll(uint8_t dest) { return send(dest, nullptr, 0); }
+
     TvState tvState() const { return state_; }
+    uint16_t physicalAddress() const { return cfg_.physicalAddress; }
+    uint32_t nowMs() const { return link_.nowMs(); }
     uint8_t logicalAddress() const { return la_; }
     const CecDeviceCounters& counters() const { return counters_; }
 
@@ -103,6 +115,8 @@ private:
     TvState state_ = TvState::Unknown;
     StateCallback cb_ = nullptr;
     void* cbCtx_ = nullptr;
+    FrameCallback frameCb_ = nullptr;
+    void* frameCbCtx_ = nullptr;
 
     bool gotPowerReply_ = false;
     uint8_t unknownStreak_ = 0;

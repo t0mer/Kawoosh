@@ -44,6 +44,11 @@ void CecDevice::onStateChange(StateCallback cb, void* ctx) {
     cbCtx_ = ctx;
 }
 
+void CecDevice::onFrame(FrameCallback cb, void* ctx) {
+    frameCb_ = cb;
+    frameCbCtx_ = ctx;
+}
+
 uint8_t CecDevice::start() {
     // Address allocation: a poll with initiator == destination. An ACK means
     // someone already owns the address; a NACK means it is free to claim.
@@ -108,6 +113,9 @@ TxResult CecDevice::send(uint8_t dest, const uint8_t* payload, size_t len) {
 }
 
 void CecDevice::handleFrame(const CecFrame& f) {
+    if (frameCb_ != nullptr) {
+        frameCb_(frameCbCtx_, f, false, TxResult::Ack);
+    }
     if (f.hasOpcode()) {
         const bool fromTv = f.initiator == LA_TV;
         switch (f.opcode()) {
@@ -240,6 +248,12 @@ void CecDevice::scheduleRepolls(uint32_t now) {
 
 TxResult CecDevice::transmit(const CecFrame& frame) {
     const TxResult r = link_.transmit(frame);
+    if (frameCb_ != nullptr) {
+        CecFrame logged = frame;
+        logged.ack = (r == TxResult::Ack);
+        logged.timestampMs = link_.nowMs();
+        frameCb_(frameCbCtx_, logged, true, r);
+    }
     switch (r) {
         case TxResult::Ack: ++counters_.txAck; break;
         case TxResult::Nack: ++counters_.txNack; break;
