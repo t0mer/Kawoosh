@@ -34,6 +34,11 @@ constexpr uint32_t SAMPLE_POINT_MAX_US = 1250;
 // Our ACK pull-down is held for this long after its falling edge.
 constexpr uint32_t ACK_LOW_HOLD_US = 1500;
 
+// The ESP32 releases the ACK from a timer callback that runs in a task, which
+// adds latency. Fire this much early so the low time lands near 1.5 ms and
+// stays inside the 1.3-1.7 ms window for a logical 0.
+constexpr uint32_t ACK_RELEASE_LEAD_US = 100;
+
 // Idle timeout inside a frame: no edge for this long resets the receiver.
 constexpr uint32_t RX_IDLE_TIMEOUT_US = 2750;
 
