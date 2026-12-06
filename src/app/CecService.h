@@ -49,6 +49,9 @@ public:
 
     CecSnapshot snapshot() const;
 
+    // The PHY, for read-only wiring diagnostics. Valid after begin().
+    const cec::CecBus& bus() const { return *bus_; }
+
     // Copy up to `max` of the newest log entries into `out`, oldest first.
     size_t copyLog(cec::CecLogEntry* out, size_t max) const;
 
@@ -88,6 +91,7 @@ private:
     void onFrame(const cec::CecFrame& f, bool tx, cec::TxResult r);
     void publishSnapshot();
 
+    const cec::CecBus* bus_ = nullptr;
     cec::CecDevice* device_ = nullptr;
     TvController* tv_ = nullptr;
 

@@ -43,6 +43,12 @@ public:
 
     CecBusCounters counters() const { return counters_; }
 
+    // Wiring diagnostics for the 'line' CLI command. lineHigh() reads the pin
+    // now. edgeCount() counts every edge the ISR has seen, ours included.
+    bool lineHigh() const;
+    uint32_t edgeCount() const { return edgeCount_; }
+    uint8_t gpio() const { return gpio_; }
+
 private:
     static void isrThunk(void* arg);
     static void ackReleaseThunk(void* arg);
@@ -61,6 +67,7 @@ private:
     volatile bool txActive_ = false;
     volatile bool lastWasInitiator_ = false;
     volatile uint32_t lastEdgeUs_ = 0;
+    volatile uint32_t edgeCount_ = 0;
 
     CecRxDecoder decoder_;
     CecBusCounters counters_;

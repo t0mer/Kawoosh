@@ -103,6 +103,10 @@ void CecBus::setLogicalAddress(uint8_t la) {
     la_ = la;
 }
 
+bool CecBus::lineHigh() const {
+    return gpio_get_level(pinOf(gpio_)) != 0;
+}
+
 uint32_t CecBus::nowMs() const {
     return static_cast<uint32_t>(nowUsLong() / 1000);
 }
@@ -118,6 +122,7 @@ CEC_IRAM void CecBus::isrThunk(void* arg) {
 CEC_IRAM void CecBus::onEdge() {
     const uint32_t now = static_cast<uint32_t>(esp_timer_get_time());
     lastEdgeUs_ = now;
+    edgeCount_ = edgeCount_ + 1;  // single writer (this ISR)
 
     if (gpio_get_level(pinOf(gpio_)) == 0) {
         // Falling edge. The decoder says whether to ACK this bit.

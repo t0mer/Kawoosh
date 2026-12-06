@@ -20,6 +20,7 @@ bool CecService::begin(cec::CecBus& bus, const cec::CecDeviceConfig& config, boo
         return false;
     }
 
+    bus_ = &bus;
     static cec::CecDevice device(bus, config);
     static TvController controller(device, sendActiveSource);
     device_ = &device;
