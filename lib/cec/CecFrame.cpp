@@ -141,7 +141,7 @@ bool cecDecodeBits(const uint8_t* bits, size_t nbits, CecFrame* out) {
     return true;
 }
 
-bool cecIsAcked(uint8_t destination, uint8_t ackBit) {
+CEC_IRAM bool cecIsAcked(uint8_t destination, uint8_t ackBit) {
     if (destination == LA_BROADCAST) {
         return (ackBit & 0x1) == 1;
     }

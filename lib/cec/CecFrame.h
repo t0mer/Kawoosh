@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "CecIram.h"
+
 namespace cec {
 
 // A frame is 1..16 blocks. Block 0 is the header; the remaining blocks are
@@ -56,7 +58,7 @@ bool cecDecodeBits(const uint8_t* bits, size_t nbits, CecFrame* out);
 // Interpret the ACK bit for a block. Directed frames are ACKed by pulling
 // the line low (bit 0). Broadcast frames are rejected by pulling it low, so
 // a high line (bit 1) means accepted. Returns true if the block was ACKed.
-bool cecIsAcked(uint8_t destination, uint8_t ackBit);
+CEC_IRAM bool cecIsAcked(uint8_t destination, uint8_t ackBit);
 
 // Name of an opcode, or "UNKNOWN" for opcodes not in the table.
 const char* cecOpcodeName(uint8_t opcode);

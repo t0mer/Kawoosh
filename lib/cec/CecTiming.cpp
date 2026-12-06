@@ -2,7 +2,7 @@
 
 namespace cec {
 
-PulseKind classifyLow(uint32_t lowUs) {
+CEC_IRAM PulseKind classifyLow(uint32_t lowUs) {
     if (lowUs >= START_LOW_MIN_US && lowUs <= START_LOW_MAX_US) {
         return PulseKind::Start;
     }
@@ -15,7 +15,7 @@ PulseKind classifyLow(uint32_t lowUs) {
     return PulseKind::Invalid;
 }
 
-bool inSampleWindow(uint32_t sampleUs) {
+CEC_IRAM bool inSampleWindow(uint32_t sampleUs) {
     return sampleUs >= SAMPLE_POINT_MIN_US && sampleUs <= SAMPLE_POINT_MAX_US;
 }
 

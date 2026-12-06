@@ -5,6 +5,8 @@
 
 #include <stdint.h>
 
+#include "CecIram.h"
+
 namespace cec {
 
 // Nominal and accepted pulse widths (CLAUDE.md section 4.1).
@@ -56,9 +58,9 @@ enum class PulseKind : uint8_t {
 
 // Classify a low pulse duration (falling edge to rising edge) in microseconds.
 // Boundaries are inclusive. Gaps between the accepted ranges are Invalid.
-PulseKind classifyLow(uint32_t lowUs);
+CEC_IRAM PulseKind classifyLow(uint32_t lowUs);
 
 // True if `sampleUs` (time since the falling edge) falls in the sample window.
-bool inSampleWindow(uint32_t sampleUs);
+CEC_IRAM bool inSampleWindow(uint32_t sampleUs);
 
 }  // namespace cec
