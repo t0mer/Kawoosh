@@ -124,6 +124,7 @@ void test_metrics_text() {
     static char buf[2048];
     TEST_ASSERT_TRUE(buildMetrics(sampleStatus(), buf, sizeof(buf)) > 0);
     TEST_ASSERT_NOT_NULL(strstr(buf, "kawoosh_cec_rx_frames_total 12\n"));
+    TEST_ASSERT_NOT_NULL(strstr(buf, "kawoosh_cec_address_conflicts_total 0\n"));
     TEST_ASSERT_NOT_NULL(strstr(buf, "kawoosh_cec_tx_total{result=\"ack\"} 5\n"));
     TEST_ASSERT_NOT_NULL(strstr(buf, "kawoosh_tv_state{state=\"standby\"} 1\n"));
     TEST_ASSERT_NOT_NULL(strstr(buf, "kawoosh_tv_state{state=\"on\"} 0\n"));

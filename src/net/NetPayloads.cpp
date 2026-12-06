@@ -138,6 +138,7 @@ size_t buildDiagJson(const NetStatus& s, char* out, size_t cap) {
     doc["tx_arbitration_lost"] = s.counters.txArbLost;
     doc["tx_busy_timeout"] = s.counters.txBusyTimeout;
     doc["tx_line_error"] = s.counters.txLineError;
+    doc["address_conflicts"] = s.counters.addressConflicts;
     return finish(doc, out, cap);
 }
 
@@ -189,6 +190,11 @@ size_t buildMetrics(const NetStatus& s, char* out, size_t cap) {
           static_cast<unsigned long>(c.txBusyTimeout));
     w.add("kawoosh_cec_tx_total{result=\"line_error\"} %lu\n",
           static_cast<unsigned long>(c.txLineError));
+
+    w.add("# HELP kawoosh_cec_address_conflicts_total Times another device used our address.\n");
+    w.add("# TYPE kawoosh_cec_address_conflicts_total counter\n");
+    w.add("kawoosh_cec_address_conflicts_total %lu\n",
+          static_cast<unsigned long>(c.addressConflicts));
 
     w.add("# HELP kawoosh_tv_state TV power state; 1 for the current state.\n");
     w.add("# TYPE kawoosh_tv_state gauge\n");
