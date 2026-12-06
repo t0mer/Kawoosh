@@ -50,6 +50,20 @@ void CecDevice::onFrame(FrameCallback cb, void* ctx) {
 }
 
 uint8_t CecDevice::start() {
+    allocateAddress();
+
+    const uint32_t now = link_.nowMs();
+    pollTv();
+    nextPoll_ = now + cfg_.tvPollIntervalMs;
+    return la_;
+}
+
+void CecDevice::allocateAddress() {
+    // Stop answering for the old address while we look for a new one.
+    la_ = LA_UNREGISTERED;
+    identity_.logicalAddress = la_;
+    link_.setLogicalAddress(la_);
+
     // Address allocation: a poll with initiator == destination. An ACK means
     // someone already owns the address; a NACK means it is free to claim.
     uint8_t chosen = LA_UNREGISTERED;
@@ -75,11 +89,6 @@ uint8_t CecDevice::start() {
         cfg_.deviceType,
     };
     transmit(LA_BROADCAST, report, sizeof(report));
-
-    const uint32_t now = link_.nowMs();
-    pollTv();
-    nextPoll_ = now + cfg_.tvPollIntervalMs;
-    return la_;
 }
 
 void CecDevice::tick() {
@@ -87,6 +96,12 @@ void CecDevice::tick() {
     while (link_.receive(&f, 0)) {
         ++counters_.rxFrames;
         handleFrame(f);
+    }
+
+    if (conflictPending_) {
+        conflictPending_ = false;
+        ++counters_.addressConflicts;
+        allocateAddress();
     }
 
     const uint32_t now = link_.nowMs();
@@ -115,6 +130,13 @@ TxResult CecDevice::send(uint8_t dest, const uint8_t* payload, size_t len) {
 void CecDevice::handleFrame(const CecFrame& f) {
     if (frameCb_ != nullptr) {
         frameCb_(frameCbCtx_, f, false, TxResult::Ack);
+    }
+    // Our own transmissions never reach the receive path, so a frame from our
+    // address means another device claimed it too. Re-allocate from tick(),
+    // outside the receive loop. Address 15 is shared by design.
+    if (la_ != LA_UNREGISTERED && f.initiator == la_) {
+        conflictPending_ = true;
+        return;
     }
     if (f.hasOpcode()) {
         const bool fromTv = f.initiator == LA_TV;

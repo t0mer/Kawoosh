@@ -236,6 +236,50 @@ void test_frames_not_for_us_are_ignored() {
     TEST_ASSERT_EQUAL(before, link.sent.size());
 }
 
+void test_address_conflict_triggers_reallocation() {
+    FakeLink link;
+    link.script = {TxResult::Nack};  // claim 4
+    CecDevice dev(link, testConfig());
+    dev.start();
+    TEST_ASSERT_EQUAL_UINT8(LA_PLAYBACK_1, dev.logicalAddress());
+
+    // Another device sends from 4. Its reply must not trigger our auto-replies.
+    CecFrame intruder;
+    const uint8_t active[] = {OP_ACTIVE_SOURCE, 0x20, 0x00};
+    TEST_ASSERT_TRUE(cecBuildFrame(&intruder, LA_PLAYBACK_1, LA_BROADCAST, active, 3));
+    link.rx.push_back(intruder);
+    link.script = {TxResult::Ack, TxResult::Nack};  // 4 now taken, 8 free
+    const size_t before = link.sent.size();
+    dev.tick();
+
+    TEST_ASSERT_EQUAL_UINT8(LA_PLAYBACK_2, dev.logicalAddress());
+    TEST_ASSERT_EQUAL_UINT8(LA_PLAYBACK_2, link.la);
+    TEST_ASSERT_EQUAL_UINT32(1, dev.counters().addressConflicts);
+    TEST_ASSERT_TRUE(link.sent[before].isPoll());
+    TEST_ASSERT_EQUAL_UINT8(LA_PLAYBACK_1, link.sent[before].destination);
+    TEST_ASSERT_EQUAL_UINT8(LA_PLAYBACK_2, link.sent[before + 1].destination);
+    const CecFrame& report = link.sent[before + 2];
+    TEST_ASSERT_EQUAL_UINT8(OP_REPORT_PHYSICAL_ADDRESS, report.opcode());
+    TEST_ASSERT_EQUAL_UINT8(LA_PLAYBACK_2, report.initiator);
+}
+
+void test_frames_from_unregistered_are_not_a_conflict() {
+    FakeLink link;
+    link.script = {TxResult::Ack, TxResult::Ack, TxResult::Ack};  // all taken -> 15
+    CecDevice dev(link, testConfig());
+    dev.start();
+    TEST_ASSERT_EQUAL_UINT8(LA_UNREGISTERED, dev.logicalAddress());
+
+    CecFrame other;
+    const uint8_t ivo[] = {OP_IMAGE_VIEW_ON};
+    TEST_ASSERT_TRUE(cecBuildFrame(&other, LA_UNREGISTERED, LA_TV, ivo, 1));
+    link.rx.push_back(other);
+    const size_t before = link.sent.size();
+    dev.tick();
+    TEST_ASSERT_EQUAL(before, link.sent.size());
+    TEST_ASSERT_EQUAL_UINT32(0, dev.counters().addressConflicts);
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_start_claims_first_free_candidate);
@@ -250,5 +294,7 @@ int main(int, char**) {
     RUN_TEST(test_command_schedules_repoll_at_three_seconds);
     RUN_TEST(test_nacked_command_does_not_change_state);
     RUN_TEST(test_frames_not_for_us_are_ignored);
+    RUN_TEST(test_address_conflict_triggers_reallocation);
+    RUN_TEST(test_frames_from_unregistered_are_not_a_conflict);
     return UNITY_END();
 }

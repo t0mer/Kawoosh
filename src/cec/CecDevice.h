@@ -53,6 +53,7 @@ struct CecDeviceCounters {
     uint32_t txArbLost = 0;
     uint32_t txBusyTimeout = 0;
     uint32_t txLineError = 0;
+    uint32_t addressConflicts = 0;
 };
 
 class CecDevice {
@@ -76,7 +77,9 @@ public:
     uint8_t start();
 
     // Drain received frames, send mandatory replies, and run periodic work
-    // (TV polls, post-command re-polls).
+    // (TV polls, post-command re-polls). If another device sends from our
+    // logical address, allocation runs again and Report Physical Address is
+    // re-broadcast.
     void tick();
 
     // Send a frame from our logical address. On an ACK to the TV, the state
@@ -99,6 +102,7 @@ private:
         uint32_t at = 0;
     };
 
+    void allocateAddress();
     void handleFrame(const CecFrame& f);
     void pollTv();
     void awaitPowerReply(uint32_t timeoutMs);
@@ -118,6 +122,7 @@ private:
     FrameCallback frameCb_ = nullptr;
     void* frameCbCtx_ = nullptr;
 
+    bool conflictPending_ = false;
     bool gotPowerReply_ = false;
     uint8_t unknownStreak_ = 0;
     bool lastCommandStandby_ = false;
